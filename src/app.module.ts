@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { envSchema } from './config';
 import { TasksModule } from './tasks/tasks.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { TasksModule } from './tasks/tasks.module';
       isGlobal: true,
       validationSchema: envSchema,
     }),
+    PrismaModule,
     TasksModule,
   ],
   controllers: [AppController],

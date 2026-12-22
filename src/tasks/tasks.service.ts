@@ -4,76 +4,66 @@ import { CreateTaskDto, GetTasksFilterDto, UpdateTaskDto } from './dto';
 import ta from 'zod/v4/locales/ta.js';
 import { threadCpuUsage, title } from 'process';
 import { date } from 'zod';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TasksService {
-    private tasks: Task[] = [];
-    private nextId = 1;
+    constructor(private readonly prisma: PrismaService) { }
 
-    findAll(filterDto: GetTasksFilterDto): Task[] {
+    findAll(filterDto: GetTasksFilterDto) {
         const { search, status } = filterDto;
-        let result = this.tasks;
+        let query = this.prisma.orm.public.Task;
 
         if (status) {
-            result = result.filter((task) => task.status === status);
+            query = query.where((t) => t.status.eq(status));
         }
 
         if (search) {
-            const keyword = search.toLowerCase();
-            result = result.filter((
-                task) =>
-                task.title.toLocaleLowerCase().includes(keyword) ||
-                task.description?.toLocaleLowerCase().includes(keyword),
-
-            );
+            query = query.where((t) => t.title.ilike(`%${search}%`));
         }
-        return result;
+
+        return query.orderBy((t) => t.createdAt.desc()).all();
     }
 
-    fineOne(id: number): Task {
+    async fineOne(id: number) {
 
-        const task = this.tasks.find((item) => item.id === id);
+        const task = await this.prisma.orm.public.Task.first({ id });
         if (!task) {
             throw new NotFoundException(`Task with ID ${id} not found`);
         }
         return task;
     }
 
-    create(createDto: CreateTaskDto): Task {
+    async create(createDto: CreateTaskDto) {
 
-        const task: Task = {
-            id: this.nextId++,
+        return this.prisma.orm.public.Task.create({
             title: createDto.title,
             description: createDto.description,
-            status: TaskStatus.TODO,
-            createdAt: new Date()
+        });
 
+    }
+
+    async update(id: number, updateDto: UpdateTaskDto) {
+
+        const updatedTask = await this.prisma.orm.public.Task
+            .where({ id }).updateFirst(updateDto);
+        if (!updatedTask) {
+            throw new NotFoundException(`Task with ID ${id} not found`);
         }
 
-        this.tasks.push(task);
-        return task;
-
+        return updatedTask;
     }
 
-    update(id: number, updateDto: UpdateTaskDto): Task {
+    async remove(id: number) {
 
-        const task = this.fineOne(id);
-
-        if (updateDto.title !== undefined) task.title = updateDto.title;
-        if (updateDto.description !== undefined) task.description = updateDto.description;
-        if (updateDto.status !== undefined) task.status = updateDto.status;
-
-        return task;
-    }
-
-    remove(id: number): void {
-
-        const index = this.tasks.findIndex((item) => item.id === id);
-        if (index === -1) {
+        const deletedTask = await this.prisma.orm.public.Task
+            .where({ id })
+            .deleteFirst();
+        if (!deletedTask) {
             throw new NotFoundException(`Task with ID ${id} not found`);
 
         }
-        this.tasks.splice(index, 1);
+
 
     }
 }
