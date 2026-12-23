@@ -3,13 +3,16 @@ import { AuthService } from './auth.service';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { LoginDto, RegisterDto } from './dto';
 import type { AuthUser } from './auth.types';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
     @Public()
     @Post('register')
+    @ApiOperation({ summary: 'Dang ki tai khoan moi' })
     register(@Body() dto: RegisterDto) {
         return this.authService.register(dto);
     }
@@ -17,11 +20,14 @@ export class AuthController {
     @Public()
     @Post('login')
     @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Dang nhap tai khoan' })
     login(@Body() dto: LoginDto) {
         return this.authService.login(dto);
     }
 
     @Get('me')
+    @ApiBearerAuth() // bieu tuong o khoa, chua login chua dung duoc
+    @ApiOperation({ summary: 'Lay thong tin nguoi dung hien tai' })
     getProfile(@CurrentUser() user: AuthUser) {
         return user;
     }
