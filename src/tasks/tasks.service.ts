@@ -10,9 +10,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class TasksService {
     constructor(private readonly prisma: PrismaService) { }
 
-    findAll(filterDto: GetTasksFilterDto) {
+    findAll(filterDto: GetTasksFilterDto, userId: number) {
         const { search, status } = filterDto;
-        let query = this.prisma.orm.public.Task;
+        let query = this.prisma.orm.public.Task.where((t) => t.userId.eq(userId));
 
         if (status) {
             query = query.where((t) => t.status.eq(status));
@@ -25,28 +25,29 @@ export class TasksService {
         return query.orderBy((t) => t.createdAt.desc()).all();
     }
 
-    async fineOne(id: number) {
+    async fineOne(id: number, userId: number) {
 
-        const task = await this.prisma.orm.public.Task.first({ id });
+        const task = await this.prisma.orm.public.Task.first({ id, userId });
         if (!task) {
             throw new NotFoundException(`Task with ID ${id} not found`);
         }
         return task;
     }
 
-    async create(createDto: CreateTaskDto) {
+    async create(createDto: CreateTaskDto, userId: number) {
 
         return this.prisma.orm.public.Task.create({
             title: createDto.title,
             description: createDto.description,
+            userId,
         });
 
     }
 
-    async update(id: number, updateDto: UpdateTaskDto) {
+    async update(id: number, updateDto: UpdateTaskDto, userId: number) {
 
         const updatedTask = await this.prisma.orm.public.Task
-            .where({ id }).updateFirst(updateDto);
+            .where({ id, userId }).updateFirst(updateDto);
         if (!updatedTask) {
             throw new NotFoundException(`Task with ID ${id} not found`);
         }
@@ -54,11 +55,12 @@ export class TasksService {
         return updatedTask;
     }
 
-    async remove(id: number) {
+    async remove(id: number, userId: number) {
 
         const deletedTask = await this.prisma.orm.public.Task
-            .where({ id })
+            .where({ id, userId })
             .deleteFirst();
+
         if (!deletedTask) {
             throw new NotFoundException(`Task with ID ${id} not found`);
 
