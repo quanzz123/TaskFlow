@@ -19,7 +19,7 @@ export const envSchema = z.object({
     CORS_ORIGINS: z.string().default('http://localhost:5173'),
 
     // JWT
-    JWT_SECRET: z.string().min(16, 'JWT_SECRET phải có ít nhất 16 ký tự'),
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET phải có ít nhất 32 ký tự'),
     JWT_EXPIRES_IN: z.string().default('7d'),
 });
 
