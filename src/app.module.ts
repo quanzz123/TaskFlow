@@ -10,6 +10,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggingInterceptor, TransformInterceptor } from './common/interceptors';
 import { AllExceptionsFilter } from './common/filters';
+import { RateLimitModule } from './common/rate-limit';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { AllExceptionsFilter } from './common/filters';
         refreshToken: false,
       }),
     }),
+    RateLimitModule,
     PrismaModule,
     TasksModule,
     AuthModule,

@@ -4,6 +4,7 @@ import { CurrentUser, Public } from '@nestjs/authentication';
 import { LoginDto, RegisterDto } from './dto';
 import type { AuthUser } from './auth.types';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -13,6 +14,7 @@ export class AuthController {
     @Public()
     @Post('register')
     @ApiOperation({ summary: 'Dang ki tai khoan moi' })
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
     register(@Body() dto: RegisterDto) {
         return this.authService.register(dto);
     }
@@ -21,6 +23,7 @@ export class AuthController {
     @Post('login')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({ summary: 'Dang nhap tai khoan' })
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
     login(@Body() dto: LoginDto) {
         return this.authService.login(dto);
     }
