@@ -39,7 +39,7 @@ export class TasksService {
         const totalPages = Math.ceil(total / limit);
 
         return {
-            data,
+            items: data,
             meta: {
                 total,
                 page,
@@ -51,7 +51,7 @@ export class TasksService {
         }
     }
 
-    async fineOne(id: number, userId: number) {
+    async findOne(id: number, userId: number) {
 
         const task = await this.prisma.orm.public.Task.first({ id, userId });
         if (!task) {
