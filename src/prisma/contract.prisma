@@ -1,0 +1,32 @@
+// use prisma-8
+capabilities {
+  +postgres16
+  +postgresDriver
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model User {
+  id           Int                @id @default(autoincrement())
+  email        String             @unique
+  passwordHash String
+  name         String?
+  tasks        Task[]
+  createdAt    DateTime           @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Task {
+  id          Int                @id @default(autoincrement())
+  title       String
+  description String?
+  status      TaskStatus         @default(TODO)
+  userId      Int
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
